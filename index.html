@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Podio Oficial · Los Juegos del Buñuelo 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FDFBF3;
+      --title: #8E0E2A;
+      --gold-line: #C8A24A;
+      --text-dark: #2C2623;
+
+      /* Colores exactos del Podio Oficial */
+      --d-bg: #C6E6F2; --d-accent: #509EBA;
+      --o-bg: #DFC468; --o-accent: #A6811E;
+      --p-bg: #CBCBCB; --p-accent: #8C8C8C;
+      --b-bg: #D99D62; --b-accent: #A35B1F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(142, 14, 42, 0.14) 2px, transparent 2px),
+        radial-gradient(rgba(200, 162, 74, 0.18) 1.5px, transparent 1.5px);
+      background-size: 90px 90px, 60px 60px;
+      background-position: 0 0, 30px 40px;
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 20px 40px;
+      overflow-x: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+      z-index: 2;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      color: var(--title);
+      font-size: clamp(2rem, 4.2vw, 3.2rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .divider {
+      width: 140px;
+      height: 4px;
+      background: var(--gold-line);
+      margin: 10px auto 14px;
+      border-radius: 2px;
+    }
+
+    .instruction {
+      display: inline-block;
+      background: #FFFFFF;
+      border: 1.5px solid var(--gold-line);
+      color: var(--text-dark);
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .instruction span.highlight {
+      color: var(--title);
+      font-weight: 800;
+    }
+
+    /* Fila superior de participantes por elegir */
+    .pool-section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 26px;
+      min-height: 140px;
+      margin: 14px 0 28px;
+      z-index: 2;
+      transition: all 0.4s ease;
+    }
+
+    .player-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.25s ease, opacity 0.3s ease;
+    }
+
+    .player-btn:hover {
+      transform: translateY(-6px) scale(1.06);
+    }
+
+    .player-btn .avatar-wrap {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--gold-line), var(--title));
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+    }
+
+    .player-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #FFF;
+      display: block;
+    }
+
+    .player-btn .name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    /* Grid de 4 columnas del Podio Oficial */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(210px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1080px;
+      z-index: 2;
+    }
+
+    @media (max-width: 900px) {
+      .podium-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .podium-card {
+      position: relative;
+      padding: 26px 16px 24px;
+      border-top: 8px solid var(--accent);
+      background: var(--card-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-height: 365px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .podium-card.filled {
+      animation: popCard 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .podium-card.diamante { --card-bg: var(--d-bg); --accent: var(--d-accent); }
+    .podium-card.oro      { --card-bg: var(--o-bg); --accent: var(--o-accent); }
+    .podium-card.plata    { --card-bg: var(--p-bg); --accent: var(--p-accent); }
+    .podium-card.bronce   { --card-bg: var(--b-bg); --accent: var(--b-accent); }
+
+    .rank-label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--text-dark);
+    }
+
+    .tier-label {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    .card-line {
+      width: 44px;
+      height: 4px;
+      background: var(--accent);
+      margin: 14px 0 16px;
+      border-radius: 2px;
+    }
+
+    .prize-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.38rem;
+      line-height: 1.25;
+      color: var(--text-dark);
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Espacio para la cara ganadora o "?" */
+    .winner-slot {
+      margin: 14px 0 10px;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 4px dashed var(--accent);
+      background: rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: all 0.35s ease;
+    }
+
+    .podium-card.filled .winner-slot {
+      border-style: solid;
+      border-width: 5px;
+      background: #FFFFFF;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .winner-slot .qmark {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      color: var(--accent);
+      opacity: 0.7;
+    }
+
+    .winner-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .winner-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      min-height: 30px;
+      margin-bottom: 10px;
+    }
+
+    /* Insignia del premio abajo (buñuelo, natilla, galleta, pavo) */
+    .trophy-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      background: #FFFFFF;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: auto;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .trophy-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Controles inferiores */
+    .controls {
+      margin-top: 26px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .ctrl-btn {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--accent-btn, var(--title));
+      background: #FFFFFF;
+      color: var(--title);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--title);
+      color: #FFFFFF;
+    }
+
+    @keyframes popCard {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <header>
+    <h1>Los Juegos del Buñuelo 2026</h1>
+    <div class="divider"></div>
+    <div class="instruction" id="instruction-text">
+      Este es el podio de los tributos de los Juegos del Buñuelo 2026</span>
+    </div>
+  </header>
+
+  <section class="pool-section" id="pool"></section>
+
+  <main class="podium-grid">
+    <!-- 1ER LUGAR -->
+    <div class="podium-card diamante" id="slot-1">
+      <div class="rank-label">1ER LUGAR</div>
+      <div class="tier-label">DIAMANTE</div>
+      <div class="card-line"></div>
+      <div class="prize-title">Buñuelo<br>Supremo</div>
+      <div class="winner-slot" id="avatar-1"><span class="qmark">?</span></div>
+      <div class="winner-name" id="name-1"></div>
+      <div class="trophy-badge">
+        <img src="img/pavo.jpeg" alt="Buñuelo Supremo" onerror="this.style.display='none'; this.parentElement.textContent='👑';" />
+      </div>
+    </div>
+
+    <!-- 2DO LUGAR -->
+    <div class="podium-card oro" id="slot-2">
+      <div class="rank-label">2DO LUGAR</div>
+      <div class="tier-label">ORO</div>
+      <div class="card-line"></div>
+      <div class="prize-title">Natilla<br>de Oro</div>
+      <div class="winner-slot" id="avatar-2"><span class="qmark">?</span></div>
+      <div class="winner-name" id="name-2"></div>
+      <div class="trophy-badge">
+        <img src="img/natilla.jpeg" alt="Natilla de Oro" onerror="this.style.display='none'; this.parentElement.textContent='🥇';" />
+      </div>
+    </div>
+
+    <!-- 3ER LUGAR -->
+    <div class="podium-card plata" id="slot-3">
+      <div class="rank-label">3ER LUGAR</div>
+      <div class="tier-label">PLATA</div>
+      <div class="card-line"></div>
+      <div class="prize-title">Galleta de<br>Jengibre de Plata</div>
+      <div class="winner-slot" id="avatar-3"><span class="qmark">?</span></div>
+      <div class="winner-name" id="name-3"></div>
+      <div class="trophy-badge">
+        <img src="img/galleta.jpeg" alt="Galleta de Jengibre de Plata" onerror="this.style.display='none'; this.parentElement.textContent='🥈';" />
+      </div>
+    </div>
+
+    <!-- 4TO LUGAR -->
+    <div class="podium-card bronce" id="slot-4">
+      <div class="rank-label">4TO LUGAR</div>
+      <div class="tier-label">BRONCE</div>
+      <div class="card-line"></div>
+      <div class="prize-title">Pavo de<br>Bronce</div>
+      <div class="winner-slot" id="avatar-4"><span class="qmark">?</span></div>
+      <div class="winner-name" id="name-4"></div>
+      <div class="trophy-badge">
+        <img src="img/bunuello.jpeg" alt="Pavo de Bronce" onerror="this.style.display='none'; this.parentElement.textContent='🥉';" />
+      </div>
+    </div>
+  </main>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="undoLast()">↩ Deshacer</button>
+    <button class="ctrl-btn" onclick="resetGame()">↻ Reiniciar</button>
+    <a class="ctrl-btn" href="ruleta.html">🎡 Ir a la Ruleta</a>
+  </div>
+
+  <script>
+    const players = [
+      { id: 'daniel',  name: 'Daniel',  img: 'img/daniel.png' },
+      { id: 'lala',    name: 'Lala',    img: 'img/lala.png' },
+      { id: 'jeni',    name: 'Jeni',    img: 'img/jeni.png' },
+      { id: 'yuliana', name: 'Yuliana', img: 'img/yuliana.png' }
+    ];
+
+    const stepLabels = {
+      4: 'Haz clic en el <span class="highlight">4to Lugar · Pavo de Bronce</span>',
+      3: 'Haz clic en el <span class="highlight">3er Lugar · Galleta de Jengibre</span>',
+      2: 'Haz clic en el <span class="highlight">2do Lugar · Natilla de Oro</span>',
+      0: '🎉 ¡Tenemos <span class="highlight">Buñuelo Supremo 2026</span>! 🎉'
+    };
+
+    let remaining = [...players];
+    let history = [];
+
+    function renderPool() {
+      const pool = document.getElementById('pool');
+      pool.innerHTML = '';
+
+      if (remaining.length === 0) {
+        pool.style.minHeight = '10px';
+        pool.style.margin = '0 0 18px';
+        return;
+      }
+
+      pool.style.minHeight = '140px';
+      pool.style.margin = '14px 0 28px';
+
+      remaining.forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'player-btn';
+        btn.onclick = () => pickPlayer(p);
+        btn.innerHTML = `
+          <div class="avatar-wrap">
+            <img src="${p.img}" alt="${p.name}">
+          </div>
+          <span class="name">${p.name}</span>
+        `;
+        pool.appendChild(btn);
+      });
+    }
+
+    function assignSlot(rank, player) {
+      const card = document.getElementById(`slot-${rank}`);
+      const avatar = document.getElementById(`avatar-${rank}`);
+      const nameEl = document.getElementById(`name-${rank}`);
+      avatar.innerHTML = `<img src="${player.img}" alt="${player.name}">`;
+      nameEl.textContent = player.name;
+      card.classList.add('filled');
+    }
+
+    function clearSlot(rank) {
+      const card = document.getElementById(`slot-${rank}`);
+      const avatar = document.getElementById(`avatar-${rank}`);
+      const nameEl = document.getElementById(`name-${rank}`);
+      avatar.innerHTML = `<span class="qmark">?</span>`;
+      nameEl.textContent = '';
+      card.classList.remove('filled');
+    }
+
+    function pickPlayer(player) {
+      const currentRank = remaining.length; // 4 -> 3 -> 2
+      if (currentRank < 2) return;
+
+      assignSlot(currentRank, player);
+      remaining = remaining.filter(p => p.id !== player.id);
+      history.push({ rank: currentRank, player });
+
+      // Cuando queda solo 1, se corona automáticamente como 1er lugar
+      if (remaining.length === 1) {
+        const champ = remaining[0];
+        assignSlot(1, champ);
+        history.push({ rank: 1, player: champ });
+        remaining = [];
+        document.getElementById('instruction-text').innerHTML = stepLabels[0];
+        launchConfetti();
+      } else {
+        document.getElementById('instruction-text').innerHTML = stepLabels[remaining.length];
+      }
+
+      renderPool();
+    }
+
+    function undoLast() {
+      if (history.length === 0) return;
+      if (history[history.length - 1].rank === 1) {
+        const champEntry = history.pop();
+        clearSlot(1);
+        remaining.push(champEntry.player);
+      }
+      const last = history.pop();
+      if (last) {
+        clearSlot(last.rank);
+        remaining.push(last.player);
+      }
+      document.getElementById('instruction-text').innerHTML = stepLabels[remaining.length] || stepLabels[4];
+      renderPool();
+    }
+
+    function resetGame() {
+      remaining = [...players];
+      history = [];
+      [1, 2, 3, 4].forEach(clearSlot);
+      document.getElementById('instruction-text').innerHTML = stepLabels[4];
+      renderPool();
+    }
+
+    /* Confeti festivo */
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let animId = null;
+
+    function launchConfetti() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#509EBA', '#DFC468', '#8E0E2A', '#135D54', '#D99D62', '#FFFFFF'];
+      confettiPieces = Array.from({ length: 140 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.6,
+        w: 8 + Math.random() * 8,
+        h: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.5 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vrot: -6 + Math.random() * 12
+      }));
+      if (animId) cancelAnimationFrame(animId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let active = 0;
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y < canvas.height + 20) active++;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (active > 0) animId = requestAnimationFrame(animateConfetti);
+    }
+
+    renderPool();
+  </script>
+</body>
+</html>
